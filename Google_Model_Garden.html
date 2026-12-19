@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meet the New Google Models — Model Garden Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ================= THEME ================= */
+:root,[data-theme=dark]{
+  --page:#06110c; --page2:#0b1b14;
+  --surface:rgba(18,40,30,.72); --surface-solid:#0f231a; --sunk:rgba(0,0,0,.25);
+  --ink:#ecf6ef; --muted:#9db5a7; --dim:#6c8878; --line:rgba(170,230,195,.15);
+  --leaf:#63d993; --moss:#2f8f5b;
+  --H:#6fd8ff; --C:#d3dbe3; --Ne:#ff6a45; --Ar:#b98cff; --Ti:#a8c3d8; --Dc:#f2c14e;
+  --nb:#ffd84f; --media:#ff7eb6; --voice:#45e0b4; --root:#d9a46e; --robo:#8fb5ff;
+  --He:#ffa8d8; --lite:#a9b8c9; --music:#ff9e64; --stt:#a3e635; --tts:#fb7185;
+  --glow:65%; --shadow:0 20px 50px -30px rgba(0,0,0,.8);
+  --bg:radial-gradient(1200px 700px at 80% -10%,rgba(99,217,147,.10),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(111,216,255,.08),transparent 60%),#06110c;
+}
+[data-theme=light]{
+  --page:#f6f3ea; --page2:#ede8da;
+  --surface:rgba(255,255,255,.82); --surface-solid:#ffffff; --sunk:rgba(16,70,42,.06);
+  --ink:#10241a; --muted:#4a6355; --dim:#748a7d; --line:rgba(16,70,42,.15);
+  --leaf:#178f4e; --moss:#2f8f5b;
+  --H:#0786bd; --C:#3a4652; --Ne:#dc3e18; --Ar:#7044d4; --Ti:#3d6585; --Dc:#a67500;
+  --nb:#b88800; --media:#cc2d79; --voice:#0a916c; --root:#9a5d22; --robo:#2d60d4;
+  --He:#c42f86; --lite:#4f5e70; --music:#c25a0c; --stt:#4d7c0f; --tts:#be123c;
+  --glow:35%; --shadow:0 18px 40px -26px rgba(20,60,40,.45);
+  --bg:radial-gradient(1100px 650px at 85% -10%,rgba(99,217,147,.22),transparent 60%),radial-gradient(900px 600px at -5% 110%,rgba(111,216,255,.16),transparent 60%),linear-gradient(#f8f5ee,#efeadd);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.5;overflow:hidden;transition:background .4s,color .4s}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+/* ================= DECK LAYOUT (responsive, no scaling) ================= */
+#deck{position:fixed;left:0;right:0;top:0;bottom:56px}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;scrollbar-width:thin}
+.slide.on{opacity:1;visibility:visible}
+.inner{max-width:1240px;min-height:100%;margin:0 auto;padding:clamp(14px,3vh,34px) clamp(18px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2vh,20px)}
+.rise{opacity:0}
+.slide.on .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*80ms + 60ms)}
+@keyframes rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.slide.on .rise{animation:none;opacity:1}}
+
+/* ================= TYPE ================= */
+.kick{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--leaf);display:flex;align-items:center;gap:10px}
+.kick:before{content:"";width:22px;height:1.5px;background:currentColor}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(40px,6.2vw,84px);line-height:.98;letter-spacing:-.02em}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(28px,3.6vw,46px);line-height:1.05;letter-spacing:-.015em}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--leaf)}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(19px,1.7vw,23px);line-height:1.15}
+.lede{font-size:clamp(16px,1.35vw,19px);color:var(--muted);max-width:760px}
+.small{font-size:13.5px;color:var(--muted)}
+.src{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.src a{color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--line)}
+.src a:hover{color:var(--leaf);border-color:var(--leaf)}
+.head{display:flex;flex-direction:column;gap:8px}
+
+/* ================= COMPONENTS ================= */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.grid{display:grid;gap:clamp(12px,1.6vw,18px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);box-shadow:0 0 22px -8px color-mix(in srgb,var(--c) var(--glow),transparent)}
+.ico svg{width:24px;height:24px}
+.ico.lg{width:56px;height:56px;border-radius:16px}.ico.lg svg{width:30px;height:30px}
+.row{display:flex;align-items:center;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600}
+.big{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(28px,3vw,40px);line-height:1;color:var(--c,var(--ink))}
+.lbl{font-size:12.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{cursor:pointer;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:500 14.5px 'Inter',sans-serif;padding:8px 15px;border-radius:99px;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+.tab svg{width:17px;height:17px}
+.tab:hover{border-color:var(--leaf)}
+.tab.on{background:color-mix(in srgb,var(--leaf) 18%,transparent);border-color:var(--leaf);font-weight:600}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 18px;font:700 15px 'Inter',sans-serif;background:var(--c,var(--leaf));color:#0b130f}
+
+/* tiles */
+.tile{--c:var(--leaf);width:112px;height:126px;border-radius:16px;border:1.5px solid var(--c);padding:10px 12px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),var(--sunk));box-shadow:0 0 30px -10px color-mix(in srgb,var(--c) var(--glow),transparent);display:flex;flex-direction:column}
+.tile .z{font:500 12px 'JetBrains Mono',monospace;color:var(--c)}
+.tile .s{font:900 46px/1 'Fraunces',Georgia,serif;color:var(--c);margin-top:4px}
+.tile .n{font-size:12.5px;font-weight:600;margin-top:auto}
+
+/* atoms */
+.atom svg{display:block;overflow:visible}
+.atom .shell{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* meters */
+.meter{display:grid;grid-template-columns:88px 1fr 46px;align-items:center;gap:10px;font-size:13px}
+.meter .bar{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:9px;background:var(--c);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.meter span{color:var(--muted)} .meter b{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+
+/* charts */
+.chart{display:flex;flex-direction:column;gap:12px}
+.crow{display:grid;grid-template-columns:minmax(110px,160px) 1fr;gap:14px;align-items:center}
+.crow .nm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) var(--glow),transparent);flex:none}
+.cbars{display:flex;flex-direction:column;gap:4px}
+.cbar{height:22px;border-radius:7px;background:var(--sunk);position:relative;overflow:hidden}
+.cbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,transparent),var(--c));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cbar.o i{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,transparent) 0 6px,color-mix(in srgb,var(--c) 40%,transparent) 6px 12px)}
+.cbar em{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:600 12.5px 'JetBrains Mono',monospace;font-style:normal;color:var(--ink);white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:14px;height:10px;border-radius:3px;background:var(--muted)}
+.sw.o{background:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px)}
+
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ev{position:relative;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ev .d{font:600 12px 'JetBrains Mono',monospace;color:var(--muted)}
+.ev b{font-size:15px;line-height:1.25}
+.ev small{font-size:12.5px;color:var(--muted)}
+
+/* pipelines */
+.pipe{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;row-gap:16px}
+.pnode{flex:1 1 150px;min-width:140px;max-width:230px;border-radius:16px;padding:14px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--c) 50%,var(--line));box-shadow:0 0 30px -16px color-mix(in srgb,var(--c) var(--glow),transparent);display:flex;flex-direction:column;gap:8px;opacity:0;translate:0 10px;transition:opacity .45s,translate .45s}
+.pnode.show{opacity:1;translate:0 0}
+.pnode b{font-size:15px;line-height:1.2;color:var(--c)}
+.pnode small{font-size:13px;color:var(--muted);line-height:1.4}
+.pnode.io{--c:var(--muted);border-style:dashed}
+.pnode.io b{color:var(--ink)}
+.conn{flex:0 0 34px;align-self:center;height:3px;border-radius:3px;position:relative;background:var(--line);overflow:hidden}
+.conn:after{content:"";position:absolute;top:0;bottom:0;width:14px;border-radius:3px;background:var(--leaf);animation:flow 1.4s linear infinite}
+@keyframes flow{from{left:-14px}to{left:100%}}
+.proof{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);font-size:14.5px}
+.proof a{color:var(--leaf);font-weight:600;text-decoration:none;white-space:nowrap}
+.proof a:hover{text-decoration:underline}
+
+/* decision demo */
+.q{display:grid;grid-template-columns:1fr;gap:6px}
+.qh{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.qh span{font:500 12px 'JetBrains Mono',monospace;color:var(--Dc)}
+.opt{display:grid;grid-template-columns:80px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.opt .bar{height:10px;border-radius:9px;background:var(--sunk);overflow:hidden}
+.opt .bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--Dc);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.opt em{font:500 12.5px 'JetBrains Mono',monospace;font-style:normal;text-align:right;color:var(--muted)}
+.ticket{font:14px/1.5 'JetBrains Mono',monospace;padding:12px 14px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+
+/* calculator */
+.ctl{display:grid;gap:6px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl label b{font-family:'JetBrains Mono',monospace;color:var(--leaf)}
+input[type=range]{width:100%;accent-color:var(--leaf);height:22px}
+
+/* access matrix */
+table.mx{width:100%;border-collapse:collapse;font-size:14px}
+.mx th,.mx td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+.mx th{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--muted);vertical-align:bottom}
+.mx th a{color:var(--leaf);text-decoration:none;border-bottom:1px dashed var(--leaf)}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.mx td:first-child{font-weight:600;white-space:nowrap}
+.yes{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--leaf));box-shadow:0 0 10px color-mix(in srgb,var(--c,var(--leaf)) var(--glow),transparent)}
+.part{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--c,var(--leaf))}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.links a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;font-size:14px;transition:.2s}
+.links a:hover{border-color:var(--leaf);transform:translateY(-2px)}
+.links a svg{width:16px;height:16px;color:var(--leaf);flex:none}
+.links a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* NAV */
+#nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);z-index:10}
+#nav button{cursor:pointer;height:36px;min-width:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:500 13.5px 'Inter',sans-serif;display:inline-flex;align-items:center;gap:6px}
+#nav button:hover{border-color:var(--leaf)}
+#prog{flex:1;height:5px;border-radius:9px;background:var(--sunk);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--moss),var(--leaf));transition:width .5s}
+#cnt{font:500 13px 'JetBrains Mono',monospace;color:var(--muted);min-width:58px;text-align:center}
+#menu{position:fixed;right:12px;bottom:66px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--surface-solid);box-shadow:var(--shadow);z-index:11;display:none}
+#menu.open{display:block}
+#menu button{display:flex;width:100%;gap:10px;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--ink);font:14px 'Inter',sans-serif;cursor:pointer}
+#menu button:hover,#menu button.cur{background:color-mix(in srgb,var(--leaf) 14%,transparent)}
+#menu button span{font-family:'JetBrains Mono',monospace;color:var(--leaf);width:22px}
+@media (max-width:640px){#nav .hide-sm{display:none}}
+
+/* v4 additions */
+.elgrid{display:grid;gap:clamp(12px,1.6vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 20%,transparent),transparent 65%),var(--surface)}
+.hero .atom{margin:4px 0}
+.usecase{display:flex;gap:12px;align-items:flex-start}
+.usecase b{font-size:15px;display:block;margin-bottom:2px}
+.badge{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:99px;color:var(--c);border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:0 0 18px -6px color-mix(in srgb,var(--c) var(--glow),transparent)}
+.stat{padding:14px 18px}
+.ladder{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:14px}
+.rung{flex:1 1 200px;display:grid;gap:8px;align-content:start;border-color:color-mix(in srgb,var(--c) 45%,var(--line));transition:transform .25s}
+.rung[data-go]:hover{transform:translateY(-4px);border-color:var(--c)}
+.rung .sym{font:900 34px/1 'Fraunces',Georgia,serif;color:var(--c)}
+.step-arrow{flex:0 0 30px;align-self:center;display:grid;place-items:center;color:var(--leaf)}
+.step-arrow svg{width:22px;height:22px}
+.vis{width:100%;height:auto;display:block;max-height:130px}
+.grid>*,.elgrid>*{min-width:0}
+.card .pill{white-space:normal}
+.mx th,.mx td{padding:6px 10px!important}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Meet the new Google models">
+  <div class="inner">
+    <div class="grid g2" style="align-items:center">
+      <div class="head">
+        <div class="kick rise">Google Cloud · Model Garden · Module 1</div>
+        <h1 class="rise" style="--d:1">Meet the <em>new</em><br>Google models</h1>
+        <p class="lede rise" style="--d:2">Everyone knows Gemini Flash. This module covers what Google shipped next: the element family, the specialists, and the models for images, music, voice, speech, search and robots.</p>
+        <div class="rise row" style="--d:3;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <span class="pill"><b>17</b> launches</span><span class="pill">Sep 30 → Dec 18, 2026</span><span class="pill"><b>1M</b>-token context on the element models</span>
+        </div>
+      </div>
+      <div class="rise" style="--d:2;display:flex;flex-wrap:wrap;gap:12px;justify-content:center" id="titleTiles"></div>
+    </div>
+    <div class="small rise" style="--d:5">Use <span class="mono">← →</span> to move · <span class="mono">T</span> light/dark · <span class="mono">M</span> slide menu</div>
+  </div>
+</section>
+
+<!-- 2 TIMELINE -->
+<section class="slide" data-title="17 launches in 12 weeks">
+  <div class="inner">
+    <div class="head"><div class="kick rise">What's new</div><h2 class="rise" style="--d:1">17 launches in <em>12 weeks</em></h2></div>
+    <div class="tl" id="timeline"></div>
+    <div class="src rise" style="--d:9">Dates from Google's launch posts · links on the last slide</div>
+  </div>
+</section>
+
+<!-- 3 THE LEAP -->
+<section class="slide" data-title="Why not just use Flash?">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Old vs new</div><h2 class="rise" style="--d:1">Why not just keep using <em>Flash</em>?</h2></div>
+    <div class="grid g4" id="leaps"></div>
+    <div class="src rise" style="--d:7">
+      <a href="https://interestingengineering.com/ai-robotics/google-gemini-4-hydrogen-coding-benchmark" target="_blank" rel="noopener">Hydrogen benchmark ↗</a>
+      <a href="https://thenextweb.com/news/gemini-helium-replaces-hydrogen-google" target="_blank" rel="noopener">Helium ↗</a>
+      <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">Decision 2 ↗</a>
+      <a href="https://9to5google.com/2026-12-02/gemini-4-live/" target="_blank" rel="noopener">Gemini 4 Live ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4 LADDER -->
+<section class="slide" data-title="Which text model? The ladder">
+  <div class="inner">
+    <div class="head"><div class="kick rise">How to choose</div><h2 class="rise" style="--d:1">Start cheap, <em>climb only if needed</em></h2>
+      <p class="lede rise" style="--d:2">Google's own advice: pick the cheapest model that passes your quality bar, tune the thinking level first, and switch models only after that.</p></div>
+    <div class="ladder rise" style="--d:3" id="ladder"></div>
+    <div class="card rise" style="--d:4;display:grid;gap:10px">
+      <div class="tag" style="--c:var(--leaf)">Upgrade paths (AI Studio)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="upgrades"></div>
+    </div>
+    <div class="src rise" style="--d:5"><a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank" rel="noopener">AI Studio: Choosing a model ↗</a><span>Click a model to open its page</span></div>
+  </div>
+</section>
+
+<!-- 5-10 ELEMENT PAGES -->
+<section class="slide" data-el="He" data-title="Gemini Helium (new)"><div class="inner"></div></section>
+<section class="slide" data-el="H" data-title="Gemini 4 Hydrogen"><div class="inner"></div></section>
+<section class="slide" data-el="Ne" data-title="Gemini 4 Neon"><div class="inner"></div></section>
+<section class="slide" data-el="C" data-title="Gemini 4 Carbon"><div class="inner"></div></section>
+<section class="slide" data-el="Ar" data-title="Gemini 4 Argon"><div class="inner"></div></section>
+<section class="slide" data-el="Ti" data-title="Gemini Titanium"><div class="inner"></div></section>
+
+<!-- 11 CHARTS -->
+<section class="slide" data-title="Performance & price charts">
+  <div class="inner">
+    <div class="head"><div class="kick rise">By the numbers</div><h2 class="rise" style="--d:1">Performance &amp; <em>price</em></h2></div>
+    <div class="tabs rise" style="--d:2" id="chartTabs"></div>
+    <div class="card rise" style="--d:3;padding:22px"><div class="chart" id="chart"></div></div>
+    <div class="src rise" style="--d:4" id="chartSrc"></div>
+  </div>
+</section>
+
+<!-- 12 CALCULATOR -->
+<section class="slide" data-title="Token cost calculator">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Interactive</div><h2 class="rise" style="--d:1">What would <em>your</em> app cost?</h2></div>
+    <div class="grid rise" style="--d:2;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+      <div class="card" style="display:grid;gap:18px">
+        <div class="ctl"><label>Requests per day <b id="vReq"></b></label><input type="range" id="iReq" min="0" max="100" value="50"></div>
+        <div class="ctl"><label>Input tokens / request <b id="vIn"></b></label><input type="range" id="iIn" min="500" max="50000" step="500" value="4000"></div>
+        <div class="ctl"><label>Output tokens / request <b id="vOut"></b></label><input type="range" id="iOut" min="0" max="10000" step="100" value="800"></div>
+        <div class="tabs" id="presets"></div>
+        <p class="small">Standard paid API rates per 1M tokens; output includes thinking tokens. Cached input is 95% off for prompts of 4,096+ tokens; Batch and Flex are 50% off.</p>
+      </div>
+      <div class="card"><div class="lbl" style="margin-bottom:12px">ESTIMATED MONTHLY COST (30 DAYS)</div><div class="chart" id="calcOut"></div></div>
+    </div>
+    <div class="src rise" style="--d:3"><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini API pricing ↗</a><a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank" rel="noopener">AI Studio guide ↗</a><span>*Titanium: vetted partners only</span></div>
+  </div>
+</section>
+
+<!-- 13 CODING PATTERN -->
+<section class="slide" data-title="Coding pattern: plan + execute">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Coding workflow</div><h2 class="rise" style="--d:1">Big brain plans, <em>fast hands</em> build</h2>
+      <p class="lede rise" style="--d:2">Use Carbon or Neon to design and diagnose, then hand implementation to Helium workers, passing the conversation along between turns.</p></div>
+    <div class="card rise" style="--d:3;padding:10px">
+      <svg viewBox="0 0 1000 320" style="width:100%;height:auto;display:block" id="orch"></svg>
+    </div>
+    <div class="grid g4 rise" style="--d:4">
+      <div class="card row"><div class="ico" style="--c:var(--leaf)" data-i="check"></div><div><div class="big" style="--c:var(--leaf);font-size:24px">≈ Carbon</div><div class="lbl">success, Orchestrator</div></div></div>
+      <div class="card row"><div class="ico" style="--c:var(--leaf)" data-i="dollar"></div><div><div class="big" style="--c:var(--leaf);font-size:24px">−24%</div><div class="lbl">quota vs Carbon alone</div></div></div>
+      <div class="card row"><div class="ico" style="--c:var(--He)" data-i="code"></div><div><div class="big" style="--c:var(--He);font-size:24px">−20–30%</div><div class="lbl">coding cost with Helium</div></div></div>
+      <div class="card row"><div class="ico" style="--c:var(--Ne)" data-i="spark"></div><div><div class="big" style="--c:var(--Ne);font-size:24px">12.8 → 39%</div><div class="lbl">Neon: bare vs Antigravity</div></div></div>
+    </div>
+    <div class="src rise" style="--d:5"><a href="https://aistudio.google.com/docs/choosing-a-model" target="_blank" rel="noopener">AI Studio guide ↗</a><a href="https://www.deeplearning.ai/the-batch/carbon-hydrogen-neon-oh-my/" target="_blank" rel="noopener">Orchestrator numbers ↗</a><a href="https://thenextweb.com/news/gemini-helium-replaces-hydrogen-google" target="_blank" rel="noopener">Helium ↗</a><a href="https://thenewstack.io/gemini-neon-antigravity-harness/" target="_blank" rel="noopener">Neon harness ↗</a></div>
+  </div>
+</section>
+
+<!-- 14 DECISION -->
+<section class="slide" data-title="Decision models">
+  <div class="inner">
+    <div class="head"><div class="kick rise" style="color:var(--Dc)">Decision models</div><h2 class="rise" style="--d:1">Gemini <em style="color:var(--Dc)">Decision 2</em>: it scores, it doesn't write</h2></div>
+    <div class="grid g2" style="align-items:start">
+      <div class="card rise" style="--d:2;display:grid;gap:14px">
+        <div class="tabs" id="dcTabs"></div>
+        <div class="ticket" id="dcText"></div>
+        <div id="dcOut" style="display:grid;gap:14px"></div>
+        <div class="row"><button class="btn" style="--c:var(--Dc)" id="dcRun">▶ Run decision</button><span class="small">Illustrative scores</span></div>
+      </div>
+      <div class="rise" style="--d:3;display:grid;gap:14px">
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card"><div class="big" style="--c:var(--Dc)">79</div><div class="lbl">Decision Index (D1: 66)</div></div>
+          <div class="card"><div class="big" style="--c:var(--Dc)">123 ms</div><div class="lbl">median per task (D1: 211)</div></div>
+          <div class="card"><div class="big" style="--c:var(--Dc)">$0.10</div><div class="lbl">per 1M input · $0 output</div></div>
+          <div class="card"><div class="big" style="--c:var(--Dc)">1,000</div><div class="lbl">questions per request</div></div>
+        </div>
+        <div class="card" style="display:grid;gap:10px">
+          <div class="tag" style="--c:var(--Dc)">In production at Google</div>
+          <div class="row small"><div class="ico" style="--c:var(--Dc);width:34px;height:34px" data-i="video"></div>YouTube recommendations</div>
+          <div class="row small"><div class="ico" style="--c:var(--Dc);width:34px;height:34px" data-i="cart"></div>Google Shopping: spotting reliable offers</div>
+          <div class="row small"><div class="ico" style="--c:var(--Dc);width:34px;height:34px" data-i="shield"></div>Search: safety layer for MCP tools</div>
+        </div>
+        <div class="pill" style="justify-self:start"><span class="mono">gemini-decision-1</span> → <b class="mono">gemini-decision-2</b></div>
+      </div>
+    </div>
+    <div class="src rise" style="--d:4"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/" target="_blank" rel="noopener">Decision 2 launch ↗</a><a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/" target="_blank" rel="noopener">Decisions API ↗</a><a href="https://thenewstack.io/gemini-decision-2-model-leaderboard/" target="_blank" rel="noopener">YouTube &amp; Shopping ↗</a></div>
+  </div>
+</section>
+
+<!-- 15-21 CATEGORY PAGES -->
+<section class="slide" data-cat="imgvid" data-title="Image & video generation"><div class="inner"></div></section>
+<section class="slide" data-cat="music" data-title="Music generation"><div class="inner"></div></section>
+<section class="slide" data-cat="live" data-title="Live voice agents"><div class="inner"></div></section>
+<section class="slide" data-cat="stt" data-title="Transcription (speech-to-text)"><div class="inner"></div></section>
+<section class="slide" data-cat="tts" data-title="Text-to-speech"><div class="inner"></div></section>
+<section class="slide" data-cat="embed" data-title="Embeddings"><div class="inner"></div></section>
+<section class="slide" data-cat="robo" data-title="Robotics"><div class="inner"></div></section>
+
+<!-- 22 INDUSTRY PIPELINES -->
+<section class="slide" data-title="Industry pipelines">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Real-world use cases</div><h2 class="rise" style="--d:1">Pick an industry, see the <em>pipeline</em></h2></div>
+    <div class="tabs rise" style="--d:2" id="indTabs"></div>
+    <div class="card rise" style="--d:3;display:grid;gap:16px;padding:20px">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 id="indTitle"></h3><span class="pill" id="indSaving"></span></div>
+      <div class="pipe" id="indPipe"></div>
+      <div class="proof" id="indProof"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ACCESS -->
+<section class="slide" data-title="Where to access them">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Get started</div><h2 class="rise" style="--d:1">Where to <em>access</em> each model</h2></div>
+    <div class="card rise" style="--d:2;overflow-x:auto;padding:6px 14px"><table class="mx" id="matrix"></table></div>
+    <div class="legend rise" style="--d:3"><span><i class="yes"></i>available</span><span><i class="part"></i>preview / limited</span><span>Click a column header to open it ↗</span></div>
+  </div>
+</section>
+
+<!-- 24 SOURCES -->
+<section class="slide" data-title="Sources & links">
+  <div class="inner">
+    <div class="head"><div class="kick rise">Keep exploring</div><h2 class="rise" style="--d:1">Sources &amp; <em>links</em></h2><p class="lede rise" style="--d:2">Every number in this deck comes from one of these pages. Click to open in a new tab.</p></div>
+    <div class="links rise" style="--d:3" id="sources"></div>
+    <div class="small rise" style="--d:4">Facts as of 19 Dec 2026. Google is shipping fast (Helium arrived 18 Dec), so check the model card before teaching.</div>
+  </div>
+</section>
+
+</main>
+
+<nav id="nav">
+  <button id="bPrev" aria-label="Previous slide">←</button>
+  <button id="bNext" aria-label="Next slide">→</button>
+  <div id="prog"><i></i></div>
+  <div id="cnt">1 / 24</div>
+  <button id="bTheme" title="Light / dark (T)">☀ <span class="hide-sm">Light</span></button>
+  <button id="bMenu" title="Slides (M)">☰ <span class="hide-sm">Slides</span></button>
+</nav>
+<div id="menu"></div>
+
+<script>
+/* ================= ICONS ================= */
+const IC={
+ bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+ spark:'<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.9L22 18l-2.2.9L19 21l-.8-2.1L16 18l2.2-1.1z"/>',
+ balance:'<path d="M12 3v18M5 7h14M8 21h8"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0z"/><path d="M19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>',
+ layers:'<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+ shield:'<path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+ video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+ speaker:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+ robot:'<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6M2 12v3M22 12v3"/>',
+ cart:'<path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+ bank:'<path d="M3 21h18M4 10h16M12 3 3 8h18zM6 10v8M10 10v8M14 10v8M18 10v8"/>',
+ headset:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="4" height="6" rx="1"/><rect x="18" y="14" width="4" height="6" rx="1"/>',
+ doc:'<path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M8 12h8M8 16h6"/>',
+ filecheck:'<path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4M9 15l2 2 4-4"/>',
+ megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8"/>',
+ code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/>',
+ camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ dollar:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+ box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+ bug:'<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V3M3 13h5M16 13h5M4 7l4 3M20 7l-4 3M4 19l4-3M20 19l-4-3"/>',
+ wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ cursor:'<path d="M4 3l7 17 2.5-7.5L21 10z"/>',
+ wave:'<path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h0"/>',
+ sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ ext:'<path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const icon=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
+function fillIcons(root=document){root.querySelectorAll('[data-i]').forEach(e=>{if(!e.firstChild)e.innerHTML=icon(e.dataset.i)})}
+
+/* ================= ATOM ================= */
+function atom(shells,col,size,sym){
+  const c=size/2,base=size*.16,step=size*.1;let g='';
+  shells.forEach((n,i)=>{const r=base+step*(i+1)+i*3,dur=(16+i*9);let e='';
+    for(let k=0;k<n;k++){const a=k/n*6.283;e+=`<circle cx="${(c+Math.cos(a)*r).toFixed(1)}" cy="${(c+Math.sin(a)*r).toFixed(1)}" r="${(size*.02+1).toFixed(1)}" style="fill:${col}"/>`}
+    g+=`<g class="shell" style="animation-duration:${dur}s;animation-direction:${i%2?'reverse':'normal'}"><circle cx="${c}" cy="${c}" r="${r.toFixed(1)}" fill="none" style="stroke:${col}" stroke-opacity=".35"/>${e}</g>`});
+  return `<div class="atom"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${base*.95}" style="fill:${col}" opacity=".9"/><text x="${c}" y="${c+base*.33}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="${base*.95}" fill="#0a140f">${sym}</text>${g}</svg></div>`;
+}
+
+/* ================= SOURCES (shared) ================= */
+const S={
+ guide:['AI Studio: Choosing a model','https://aistudio.google.com/docs/choosing-a-model'],
+ helium:['Helium replaces Hydrogen (TNW)','https://thenextweb.com/news/gemini-helium-replaces-hydrogen-google'],
+ helium2:['Gemini Helium at the same price','https://hol.org/blog/gemini-helium'],
+ hydrogen:['Introducing Gemini 4 Hydrogen','https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/'],
+ hydroBench:['Hydrogen coding benchmark','https://interestingengineering.com/ai-robotics/google-gemini-4-hydrogen-coding-benchmark'],
+ neon:['Introducing Gemini 4 Neon','https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/'],
+ neonAG:['Neon in Antigravity','https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/'],
+ neonHarness:['Neon harness result','https://thenewstack.io/gemini-neon-antigravity-harness/'],
+ argon:['Gemini 4 Argon launch','https://blog.google/intl/zh-tw/products/explore-get-answers/gemini-4-argon/'],
+ cloudModels:['Google Cloud model list','https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models'],
+ titanium:['Gemini Titanium','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/'],
+ fairwind:['Fairwind Program','https://deepmind.google/fairwind-program/'],
+ aa:['Artificial Analysis: Google','https://artificialanalysis.ai/providers/google'],
+ pricing:['Gemini API pricing','https://ai.google.dev/gemini-api/docs/pricing'],
+ decision:['Gemini Decision 2','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/'],
+ nb3:['Nano Banana 3','https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/'],
+ omni:['Gemini Omni 1.2 Flash','https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/'],
+ lyria:['Lyria 4','https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/'],
+ lyriaPrice:['Lyria 4 pricing & editing','https://xenospectrum.com/en/google-lyria-4-music-editing/'],
+ live1:['Gemini Live 1 & Live Duplex 1','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/'],
+ live4:['Gemini 4 Live & Live Translate','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/'],
+ transcribe:['Gemini Transcribe 1 & Live 1','https://www.siliconreport.com/google-launches-gemini-transcribe-live-1-and-gemini-transcribe-1'],
+ tts:['Gemini 3.8 text-to-speech','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-8-text-to-speech/'],
+ ttsDocs:['3.8 Flash TTS model page','https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash-tts'],
+ embed:['Building with Embedding 2','https://developers.googleblog.com/en/building-with-gemini-embedding-2/'],
+ embedDocs:['Embedding 2 model page','https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2'],
+ robo:['Gemini Robotics ER 2','https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/'],
+ roboCloud:['Robotics ER on Google Cloud','https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/gemini-robotics-er'],
+ flashlite:['Gemini 3.5 Flash-Lite','https://deepmind.google/models/gemini/flash-lite/'],
+ batch:['Orchestrator numbers (The Batch)','https://www.deeplearning.ai/the-batch/carbon-hydrogen-neon-oh-my/'],
+ cards:['DeepMind model cards','https://deepmind.google/models/model-cards/']
+};
+const srcLine=(keys)=>keys.map(k=>L(S[k][0],S[k][1])).join('');
+
+/* ================= TITLE / TIMELINE / LEAPS ================= */
+document.getElementById('titleTiles').innerHTML=[
+ ['2','He','Helium','var(--He)'],['1','H','Hydrogen','var(--H)'],['10','Ne','Neon','var(--Ne)'],['6','C','Carbon','var(--C)'],
+ ['18','Ar','Argon','var(--Ar)'],['22','Ti','Titanium','var(--Ti)'],['D2','Dc','Decision','var(--Dc)'],['3','Nb','Nano Banana','var(--nb)']
+].map(t=>`<div class="tile" style="--c:${t[3]}"><div class="z">${t[0]}</div><div class="s">${t[1]}</div><div class="n">${t[2]}</div></div>`).join('');
+
+const TL=[
+ ['Sep 30','Gemini 4 Argon','First Gemini 4 model','layers','var(--Ar)'],
+ ['Nov 5','Omni 1.2 Flash','15-second video','video','var(--media)'],
+ ['Nov 10','Gemini 4 Carbon','Deepest reasoning','spark','var(--C)'],
+ ['Nov 11','Decision 1','New Decisions API','target','var(--Dc)'],
+ ['Nov 12','Gemini 4 Hydrogen','Fast, for everyone','bolt','var(--H)'],
+ ['Nov 18','Gemini 4 Neon','Balanced all-rounder','balance','var(--Ne)'],
+ ['Dec 2','Gemini 4 Live','Real-time voice','mic','var(--voice)'],
+ ['Dec 2','4 Live Translate','Live speech translation','globe','var(--voice)'],
+ ['Dec 8','Nano Banana 3','Layered image editing','image','var(--nb)'],
+ ['Dec 10','Transcribe 1','8-hour batch transcripts','doc','var(--stt)'],
+ ['Dec 10','Transcribe Live 1','Streaming speech-to-text','wave','var(--stt)'],
+ ['Dec 15','Decision 2','Faster, more accurate','target','var(--Dc)'],
+ ['Dec 15','Lyria 4','Music co-production','music','var(--music)'],
+ ['Dec 16','Gemini Titanium','Cyber defense','shield','var(--Ti)'],
+ ['Dec 16','Live 1','Production voice agents','headset','var(--voice)'],
+ ['Dec 16','Live Duplex 1','Talks while it listens','speaker','var(--voice)'],
+ ['Dec 18','Gemini Helium','Replaces Hydrogen','bolt','var(--He)']
+];
+document.getElementById('timeline').innerHTML=TL.map((t,i)=>`<div class="ev rise" style="--d:${2+Math.floor(i/3)}${i===TL.length-1?';border-color:var(--He)':''}"><div class="row" style="gap:10px"><div class="ico" style="--c:${t[4]};width:34px;height:34px">${icon(t[3])}</div><span class="d">${t[0]}</span></div><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
+
+const LEAPS=[
+ {t:'Agentic coding',u:'Terminal-Bench 4.1',a:['3.8 Flash',18.2],b:['4 Hydrogen',57],c:'var(--H)',ic:'code',max:60,fmt:v=>v+'%',big:'3× higher'},
+ {t:'Automation',u:'Zapier AutomationBench',a:['Hydrogen',44],b:['Helium',52],c:'var(--He)',ic:'cursor',max:60,fmt:v=>v+'%',big:'+8 pts, 40% fewer tokens'},
+ {t:'Decisions',u:'AA Decision Index',a:['Decision 1',66],b:['Decision 2',79],c:'var(--Dc)',ic:'target',max:85,fmt:v=>v,big:'+13 points'},
+ {t:'Voice',u:'time to first audio',a:['3.8 Live',1.1],b:['4 Live',0.39],c:'var(--voice)',ic:'mic',max:1.2,fmt:v=>v>1?'> 1 s':v+' s',big:'3× faster'}
+];
+document.getElementById('leaps').innerHTML=LEAPS.map((l,i)=>`<div class="card rise" style="--d:${2+i};--c:${l.c};display:grid;gap:12px;align-content:start">
+  <div class="row"><div class="ico">${icon(l.ic)}</div><div><h3>${l.t}</h3><div class="lbl">${l.u}</div></div></div>
+  <div class="meter" style="--c:var(--dim);grid-template-columns:78px 1fr 46px"><span>${l.a[0]}</span><div class="bar"><i data-w="${l.a[1]/l.max*100}"></i></div><b>${l.fmt(l.a[1])}</b></div>
+  <div class="meter" style="grid-template-columns:78px 1fr 46px"><span style="color:var(--ink);font-weight:600">${l.b[0]}</span><div class="bar"><i data-w="${l.b[1]/l.max*100}"></i></div><b style="color:${l.c}">${l.fmt(l.b[1])}</b></div>
+  <div class="big" style="font-size:24px">${l.big}</div></div>`).join('');
+
+/* ================= LADDER ================= */
+const LAD=[
+ ['3.5 Flash-Lite','gemini-3.5-flash-lite','Fastest · lowest cost','$0.30 / $2.50','Translation, summaries, bulk JSON','var(--lite)','FL',null],
+ ['Helium','gemini-helium','Fast','$1.50 / $7.50','High volume, subagents, computer use','var(--He)','He',5],
+ ['Neon','gemini-4-neon','Moderate','$3 / $15','Refactors, repo-wide debugging','var(--Ne)','Ne',7],
+ ['Carbon','gemini-4-carbon','Deliberate','$4 / $20','Long runs, deep research, proofs, audits','var(--C)','C',8]
+];
+document.getElementById('ladder').innerHTML=LAD.map((l,i)=>`${i?`<div class="step-arrow">${icon('arrow')}</div>`:''}<div class="rung card" style="--c:${l[5]};${l[7]?'cursor:pointer':''}" ${l[7]?`data-go="${l[7]-1}"`:''}>
+  <div class="row" style="justify-content:space-between"><span class="sym">${l[6]}</span><span class="tag">${l[2]}</span></div>
+  <h3 style="color:${l[5]}">${l[0]}</h3><div class="mono small">${l[1]}</div>
+  <div class="meter" style="grid-template-columns:44px 1fr"><span>depth</span><div class="bar"><i data-w="${25+i*25}"></i></div></div>
+  <div class="pill"><b>${l[3]}</b> per 1M</div><div class="small">${l[4]}</div></div>`).join('');
+const UPG=[['gemini-4-hydrogen','Helium'],['gemini-4-argon','Carbon / Neon'],['gemini-3.8-flash','Helium'],['gemini-3.1-pro','Neon'],['gemini-2.5-flash','Helium / Flash-Lite'],['gemini-4-live','Live 1'],['gemini-decision-1','Decision 2'],['gemini-3.5-transcribe','Transcribe 1']];
+document.getElementById('upgrades').innerHTML=UPG.map(u=>`<span class="pill"><span class="mono" style="text-decoration:line-through;opacity:.7">${u[0]}</span> → <b>${u[1]}</b></span>`).join('');
+
+/* ================= ELEMENT PAGES ================= */
+const EL={
+ He:{z:2,sh:[2],c:'var(--He)',name:'Gemini <em style="color:var(--He)">Helium</em>',kick:'Element 2 · NEW · 18 Dec 2026',id:'gemini-helium',status:'Replaces Hydrogen',
+   tag:'The new fast workhorse for coding agents. Same price as Hydrogen, fewer tokens, fewer bad edits.',
+   best:['High-volume work','Parallel subagents','Computer use','Document & video pipelines'],
+   powers:[['gauge','Five thinking levels, minimal to xhigh'],['dollar','Over 40% fewer output tokens than Hydrogen'],['code','20–30% lower cost on live coding tasks (medium thinking)'],['check','Developers reverted its edits 40% less often']],
+   uses:[['users','Parallel subagents','In Antigravity, Neon plans and Helium workers carry out the tasks in parallel.'],['cursor','Computer use','Drive web apps and forms at Flash-level prices.'],['video','Doc & video pipelines','Video is processed automatically: extract, tag and summarise in bulk.']],
+   stats:[['$1.50 / $7.50','per 1M in / out'],['1M','token context'],['52%','AutomationBench (Hydrogen 44%)'],['Free tier','+ paid API']],
+   note:'Google Cloud: verified enterprise customers in some regions for now. Not on the Live API yet.',src:['helium','helium2','guide']},
+ H:{z:1,sh:[1],c:'var(--H)',name:'Gemini 4 <em style="color:var(--H)">Hydrogen</em>',kick:'Element 1 · 12 Nov 2026',id:'gemini-4-hydrogen',status:'Upgrade → Helium',
+   tag:'Gemini 4\'s first fast model. Still the default for Antigravity managed agents, but AI Studio now points new work to Helium.',
+   best:['Existing Hydrogen apps','Antigravity managed agents','Executor under Carbon'],
+   powers:[['code','57% on Terminal-Bench 4.1 (3.8 Flash: 18.2%)'],['bolt','2–2.8× faster than 3.8 Flash in partner tests'],['dollar','12–23% fewer tokens than 3.8 Flash'],['gauge','Four thinking levels, flat price across 1M tokens']],
+   uses:[['users','Executor for Carbon','Antigravity Orchestrator: near-Carbon success with 24% less quota.'],['bank','Financial models in Sheets','Turns financial data into interactive forecast scenarios.'],['cart','One-prompt storefront','Built a full e-commerce front end from a single prompt.']],
+   stats:[['$1.50 / $7.50','per 1M in / out'],['54','AA Intelligence (xhigh)'],['~173 tok/s','output speed'],['5 weeks','until Helium replaced it']],
+   note:'Free users of the Gemini app got it through automatic model selection; Helium now replaces it there.',src:['hydrogen','hydroBench','guide']},
+ Ne:{z:10,sh:[2,8],c:'var(--Ne)',name:'Gemini 4 <em style="color:var(--Ne)">Neon</em>',kick:'Element 10 · 18 Nov 2026',id:'gemini-4-neon',status:'Deeper analysis',
+   tag:'The everyday frontier model for serious coding: near-Carbon brains, faster, and 25% cheaper.',
+   best:['Multi-file refactoring','Repo-wide debugging','Analysis while someone waits'],
+   powers:[['spark','61 on Artificial Analysis, Google\'s top score'],['code','SWE-sweep: 12.8% bare harness → 39% inside Antigravity'],['dollar','32% lower cost per task than Carbon at High'],['users','Orchestrates parallel subagents in Antigravity']],
+   uses:[['code','Repo-wide refactors','Fewer unnecessary file reads; compacts context in long sessions.'],['bank','Finance, legal & tax agents','Structured business logic where accuracy matters.'],['layers','Planner for swarms','/swarm in Antigravity: Neon plans, fast workers build.']],
+   stats:[['$3 / $15','per 1M in / out'],['4 levels','low → xhigh (default high)'],['56.3%','AutomationBench'],['$6.86','avg per coding task (AA)']],
+   note:'Needs the paid API tier, or AI Pro / Ultra in AI Studio.',src:['neon','neonAG','neonHarness']},
+ C:{z:6,sh:[2,4],c:'var(--C)',name:'Gemini 4 <em style="color:var(--C)">Carbon</em>',kick:'Element 6 · 10 Nov 2026',id:'gemini-4-carbon',status:'Hardest problems',
+   tag:'Google\'s deepest thinker. Spends more thinking per turn, so use it when Neon gets stuck.',
+   best:['Long background runs','Deep research','Formal proofs','Security audits'],
+   powers:[['spark','60 on Artificial Analysis (high)'],['layers','Built on Argon; spends more thinking per turn'],['shield','"Carbon for cyber" variant behind an allowlist'],['gauge','Three thinking levels: low, medium (default), high']],
+   uses:[['code','Architecture & diagnosis','Design the change and find the root cause, then hand off to Helium.'],['search','Deep research','Long, multi-source investigations running in the background.'],['shield','Security audits','Review code for vulnerabilities with the cyber variant.']],
+   stats:[['$4 / $20','per 1M in / out'],['1M','token context'],['~89 tok/s','output speed'],['Escalate','when Neon high/xhigh is stuck']],
+   note:'Needs the paid API tier, or AI Pro / Ultra in AI Studio.',src:['guide','aa','cloudModels']},
+ Ar:{z:18,sh:[2,8,8],c:'var(--Ar)',name:'Gemini 4 <em style="color:var(--Ar)">Argon</em>',kick:'Element 18 · 30 Sep 2026',id:'gemini-4-argon',status:'Deprecated → Carbon / Neon',
+   tag:'The first Gemini 4 model and the base Carbon was built on. Now an upgrade target.',
+   best:['Existing Argon pipelines','Migration baseline'],
+   powers:[['code','77.9% on DeepSWE v1.1 at launch (state of the art then)'],['shield','Released first to trusted cyber defenders'],['layers','Foundation for Carbon'],['wrench','"Argon Cyber Permissive" variant for defenders']],
+   uses:[['code','Codebase migrations','Google engineers used it for debugging and large migrations.'],['doc','Legal & finance work','Deep work on long, dense documents.'],['check','A/B baseline','Compare Neon or Carbon against it before switching.']],
+   stats:[['$4 / $20','per 1M in / out'],['1M','token context'],['77.9%','DeepSWE v1.1'],['→ Carbon','upgrade path']],
+   note:'AI Studio lists Argon as deprecated: move to Carbon, or Neon for speed.',src:['argon','guide','cloudModels']},
+ Ti:{z:22,sh:[2,8,10,2],c:'var(--Ti)',name:'Gemini <em style="color:var(--Ti)">Titanium</em>',kick:'Element 22 · 16 Dec 2026',id:'no public model ID',status:'Partners only',
+   tag:'Google\'s frontier cyber-defense model, from finding a flaw to patching it. Vetted partners only, through Fairwind Beacon.',
+   best:['Critical infrastructure','Governments','Security firms'],
+   powers:[['search','Finds and proves vulnerabilities'],['wrench','Writes patches'],['eye','Reverse-engineers malware'],['pulse','Security operations & AI red teaming']],
+   uses:[['shield','Critical infrastructure','Operators and allied governments apply through Fairwind Beacon.'],['bug','Red-team providers','Wiz uses it to power its Red Agent expansion.'],['code','Everyone else','Use Carbon or Neon "for cyber" via the Fairwind Program.']],
+   stats:[['92.2%','SEC-bench Pro'],['$6 / $30','per 1M in / out'],['7','core security tasks'],['Gated','Fairwind Beacon']],
+   note:'Access via CodeMender and the API for Beacon members.',src:['titanium','fairwind']}
+};
+document.querySelectorAll('[data-el]').forEach(s=>{
+  const k=s.dataset.el,e=EL[k],inner=s.querySelector('.inner');
+  s.style.setProperty('--c',e.c);
+  inner.innerHTML=`
+  <div class="head"><div class="kick rise" style="color:${e.c}">${e.kick}</div>
+    <div class="row rise" style="--d:1;flex-wrap:wrap;gap:14px"><h2>${e.name}</h2><span class="badge">${e.status}</span></div>
+    <p class="lede rise" style="--d:2">${e.tag}</p></div>
+  <div class="elgrid">
+    <div class="card hero rise" style="--d:3">${atom(e.sh,e.c,168,k)}<div class="pill mono" style="max-width:100%;overflow:hidden;text-overflow:ellipsis">${e.id}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${e.best.map(b=>`<span class="pill">${b}</span>`).join('')}</div></div>
+    <div class="card rise" style="--d:4;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start"><div class="tag">Superpowers</div>
+      ${e.powers.map(p=>`<div class="row" style="align-items:flex-start"><div class="ico" style="width:34px;height:34px">${icon(p[0])}</div><div style="font-size:15px;padding-top:6px">${p[1]}</div></div>`).join('')}</div>
+    <div class="card rise" style="--d:5;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start"><div class="tag">Coding &amp; real use</div>
+      ${e.uses.map(u=>`<div class="usecase"><div class="ico" style="width:34px;height:34px">${icon(u[0])}</div><div><b>${u[1]}</b><div class="small">${u[2]}</div></div></div>`).join('')}</div>
+  </div>
+  <div class="grid g4 rise" style="--d:6">${e.stats.map(x=>`<div class="card stat"><div class="big" style="font-size:clamp(22px,2.2vw,30px)">${x[0]}</div><div class="lbl">${x[1]}</div></div>`).join('')}</div>
+  <div class="src rise" style="--d:7"><span>${e.note}</span>${srcLine(e.src)}</div>`;
+});
+
+/* ================= CATEGORY PAGES ================= */
+function vis(kind){
+  const T=(x,y,t,sz=12,anchor='middle',col='var(--muted)')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="JetBrains Mono,monospace" font-size="${sz}" style="fill:${col}">${t}</text>`;
+  const IG=(x,y,n,col,s=24)=>`<g transform="translate(${x} ${y})" style="color:${col}"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg></g>`;
+  if(kind==='imgvid'){
+    return `<svg viewBox="0 0 900 150" class="vis">
+      <rect x="10" y="35" width="210" height="80" rx="14" style="fill:var(--sunk);stroke:var(--line)"/>${T(115,68,'"poster, product on',13,'middle','var(--ink)')}${T(115,88,'transparent background"',13,'middle','var(--ink)')}
+      <path d="M228 75 H300" style="stroke:var(--media)" stroke-width="2" marker-end="url(#ar)"/>
+      <g transform="translate(310 22)">${[0,1,2].map(i=>`<rect x="${i*18}" y="${i*12}" width="140" height="90" rx="10" style="fill:var(--surface-solid);stroke:var(--nb)" stroke-opacity="${.4+i*.3}"><animate attributeName="x" values="${i*18};${i*26};${i*18}" dur="4s" repeatCount="indefinite"/></rect>`).join('')}${T(106,140,'layers: background · object · text')}</g>
+      <path d="M520 75 H592" style="stroke:var(--media)" stroke-width="2" marker-end="url(#ar)"/>
+      <g transform="translate(600 30)"><rect width="290" height="90" rx="10" style="fill:var(--surface-solid);stroke:var(--media)"/>${[...Array(9)].map((_,i)=>`<rect x="${10+i*31}" y="8" width="24" height="10" rx="2" style="fill:var(--media)" opacity=".35"/><rect x="${10+i*31}" y="72" width="24" height="10" rx="2" style="fill:var(--media)" opacity=".35"/>`).join('')}<rect x="10" y="26" width="0" height="38" rx="4" style="fill:var(--media)" opacity=".5"><animate attributeName="width" values="0;270;270" dur="4s" repeatCount="indefinite"/></rect>${T(145,50,'up to 15 s video',13,'middle','var(--ink)')}</g>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--media)"/></marker></defs></svg>`;
+  }
+  if(kind==='music'){
+    const secs=[['Intro',70],['Verse',130],['Chorus',120],['Verse',130],['Chorus',120],['Bridge',90],['Outro',80]];let x=20,h='';
+    secs.forEach((s,i)=>{h+=`<g><rect x="${x}" y="40" width="${s[1]-6}" height="56" rx="10" style="fill:var(--music);stroke:var(--music)" fill-opacity="${i===4?.45:.14}" ${i===4?'stroke-width="2"':'stroke-opacity=".4"'}>${i===4?'<animate attributeName="fill-opacity" values=".2;.55;.2" dur="1.6s" repeatCount="indefinite"/>':''}</rect>${T(x+(s[1]-6)/2,74,s[0],13,'middle','var(--ink)')}</g>`;x+=s[1]});
+    return `<svg viewBox="0 0 800 140" class="vis">${T(20,26,'1 · plan the structure',12,'start')}${T(560,26,'2 · regenerate just this chorus',12,'start','var(--music)')}${h}
+      <line x1="20" y1="34" x2="20" y2="104" style="stroke:var(--ink)" stroke-width="2"><animate attributeName="x1" values="20;760" dur="8s" repeatCount="indefinite"/><animate attributeName="x2" values="20;760" dur="8s" repeatCount="indefinite"/></line>
+      ${T(400,128,'up to 5 minutes · 48 kHz · swap a section, an instrument or the genre')}</svg>`;
+  }
+  if(kind==='live'){
+    const wave=(y,col,phase,dur)=>{let d='M0 '+y;for(let i=1;i<=60;i++){d+=` L${i*11} ${y+Math.sin(i*.9+phase)*(6+((i*7)%13))}`}return `<path d="${d}" fill="none" style="stroke:${col}" stroke-width="2"><animate attributeName="opacity" values=".4;1;.4" dur="${dur}s" repeatCount="indefinite"/></path>`};
+    return `<svg viewBox="0 0 900 150" class="vis">
+      <g transform="translate(150 0)">${T(-20,34,'you',12,'end')}${wave(30,'var(--ink)',0,2)}${T(-20,84,'model',12,'end','var(--voice)')}${wave(80,'var(--voice)',1.5,1.6)}</g>
+      ${T(450,130,'full duplex: it keeps listening and watching while it talks, and can interrupt to flag a mistake',12)}</svg>`;
+  }
+  if(kind==='stt'){
+    let bars='';for(let i=0;i<40;i++){const h=8+((i*37)%30);bars+=`<rect x="${10+i*8}" y="${75-h/2}" width="5" height="${h}" rx="2" style="fill:var(--stt)" opacity=".7"><animate attributeName="height" values="${h};${h/3};${h}" dur="${1+(i%5)*.2}s" repeatCount="indefinite"/><animate attributeName="y" values="${75-h/2};${75-h/6};${75-h/2}" dur="${1+(i%5)*.2}s" repeatCount="indefinite"/></rect>`}
+    const line=(y,t,spk,txt,c)=>`${T(450,y,t,12,'start')}<rect x="520" y="${y-13}" width="82" height="18" rx="9" style="fill:${c}" fill-opacity=".18"/>${T(561,y,spk,11,'middle',c)}${T(615,y,txt,13,'start','var(--ink)')}`;
+    return `<svg viewBox="0 0 900 150" class="vis">${bars}<path d="M345 75 H425" style="stroke:var(--stt)" stroke-width="2"/><path d="M418 69 L428 75 L418 81" fill="none" style="stroke:var(--stt)" stroke-width="2"/>
+      ${line(40,'00:00:04','Speaker 1','"Review the Q3 numbers."','var(--stt)')}${line(75,'00:00:09','Speaker 2','"Revenue is up 12%."','var(--H)')}${line(110,'00:00:15','Speaker 1','"Great, next: hiring."','var(--stt)')}</svg>`;
+  }
+  if(kind==='tts'){
+    let w='';for(let i=0;i<46;i++){const h=6+((i*29)%34);w+=`<rect x="${560+i*7}" y="${75-h/2}" width="4" height="${h}" rx="2" style="fill:var(--tts)"><animate attributeName="opacity" values=".3;1;.3" dur="1.8s" begin="${i*.04}s" repeatCount="indefinite"/></rect>`}
+    const knob=(x,lab)=>`<g transform="translate(${x} 50)"><circle r="20" fill="none" style="stroke:var(--tts)" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="-15" style="stroke:var(--tts)" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-60;60;-60" dur="5s" repeatCount="indefinite"/></line>${T(0,44,lab,11)}</g>`;
+    return `<svg viewBox="0 0 900 150" class="vis"><rect x="10" y="40" width="200" height="70" rx="14" style="fill:var(--sunk);stroke:var(--line)"/>${T(110,70,'"Welcome back!"',14,'middle','var(--ink)')}${T(110,92,'text in',11)}
+      ${knob(290,'accent')}${knob(370,'emotion')}${knob(450,'pace')}${T(370,128,'design a voice from a prompt',12)}${w}${T(720,128,'studio-quality WAV out',12)}</svg>`;
+  }
+  if(kind==='embed'){
+    const ins=[['doc',20,6,'Text'],['image',20,34,'Image'],['video',20,62,'Video'],['music',20,90,'Audio'],['filecheck',20,118,'PDF']];
+    const pts=[[640,50],[690,74],[630,98],[720,108],[675,126]];
+    let h=`<g fill="none" stroke-width="1.5" style="stroke:var(--root)" stroke-opacity=".55">`;
+    ins.forEach((p,i)=>{const sx=p[1]+32,sy=p[2]+12;h+=`<path d="M${sx} ${sy} C 380 ${sy}, 420 ${pts[i][1]}, ${pts[i][0]-8} ${pts[i][1]}"/>`});
+    h+=`</g><ellipse cx="675" cy="88" rx="110" ry="56" style="fill:var(--root);stroke:var(--root)" fill-opacity=".08" stroke-dasharray="4 4"/>`;
+    pts.forEach((p,i)=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="7" style="fill:var(--root)"><animate attributeName="r" values="5;8;5" dur="2.6s" begin="${i*.3}s" repeatCount="indefinite"/></circle>`);
+    return `<svg viewBox="0 0 900 150" class="vis">${h}${T(675,24,'one shared vector space',12)}${ins.map(i=>IG(i[1],i[2],i[0],'var(--root)')).join('')}</svg>`;
+  }
+  if(kind==='robo'){
+    const step=(x,ic,t)=>`<g transform="translate(${x} 26)"><rect width="150" height="78" rx="14" style="fill:var(--sunk);stroke:var(--robo)" stroke-opacity=".6"/>${IG(63,12,ic,'var(--robo)')}${T(75,62,t,13,'middle','var(--ink)')}</g>`;
+    return `<svg viewBox="0 0 900 150" class="vis">${step(60,'camera','See the scene')}${step(270,'spark','Plan the steps')}${step(480,'robot','Call robot tools')}${step(690,'check','Check on video')}
+      <g fill="none" style="stroke:var(--robo)" stroke-width="2"><path d="M212 65 H266"/><path d="M422 65 H476"/><path d="M632 65 H686"/><path d="M765 106 C 765 140, 135 140, 135 106" stroke-dasharray="5 5"/></g>
+      <circle r="6" style="fill:var(--robo)"><animateMotion dur="4s" repeatCount="indefinite" path="M135 106 C 135 140, 765 140, 765 106"/></circle>${T(450,16,'it thinks about the next step while it acts',12)}</svg>`;
+  }
+  return '';
+}
+const CAT={
+ imgvid:{kick:'Create',col:'var(--media)',h:'Image &amp; <em style="color:var(--media)">video</em> generation',lede:'Edit images object by object, then turn them into short videos, all through a conversation.',
+  models:[
+   {n:'Nano Banana 3',id:'gemini-nano-banana-3',c:'var(--nb)',ic:'image',date:'Dec 8, 2026',big:'$0.034',bl:'per image (Google Cloud API)',chips:['Edit one object, keep the rest','Split any image into layers','Transparent backgrounds','8K upscaling','Layered SVG with live text'],best:'Product shots, posters, logos, on-brand ad creatives. Every image carries SynthID + C2PA.'},
+   {n:'Gemini Omni 1.2 Flash',id:'gemini-omni-1.2-flash',c:'var(--media)',ic:'video',date:'Nov 5, 2026',big:'15 s',bl:'clips · 30% cheaper than Omni 1.1',chips:['Create & edit video by chatting','Follows reference images & voices','3–15 s in 1-s steps','GA on API & Google Cloud'],best:'Virtual try-on sequences, product explainers, video campaigns in Google Ads.'},
+   {n:'Earlier image models',id:'Gemini 3.1 Flash Image · 3.1 Flash-Lite Image',c:'var(--dim)',ic:'layers',date:'Feb & Jun 2026',big:'Still live',bl:'in the model card list',chips:['Lower cost bulk images','Existing integrations'],best:'Keep for apps already built on them; start new work on Nano Banana 3.'}
+  ],src:['nb3','omni','cards']},
+ music:{kick:'Create',col:'var(--music)',h:'Music <em style="color:var(--music)">generation</em>',lede:'Lyria 4 plans a song before writing it, so you can fix one section instead of regenerating the whole track.',
+  models:[
+   {n:'Lyria 4',id:'lyria-4',c:'var(--music)',ic:'music',date:'Dec 15, 2026',big:'5 min',bl:'songs · $0.10 per request',chips:['Plans structure first','Redo one section or stem','Change genre, keep melody','Translate lyrics','48 kHz audio'],best:'Brand jingles, podcast and video scores, remixing your own instrumentals. Every edit is billed as a request.'},
+   {n:'Lyria 3.5',id:'lyria-3.5',c:'var(--Ar)',ic:'image',date:'Sep 2026',big:'Image → music',bl:'the option for picture prompts',chips:['Music from a photo','Single-shot generation'],best:'Soundtracks that match a photo or artwork (Lyria 4 does not take images).'},
+   {n:'Lyria 3 Clip',id:'30-second clips',c:'var(--dim)',ic:'clock',date:'Earlier',big:'$0.04',bl:'per 30-second clip',chips:['Quick sketches','Cheapest option'],best:'Prototyping ideas before producing a full Lyria 4 track.'}
+  ],src:['lyria','lyriaPrice','guide']},
+ live:{kick:'Talk',col:'var(--voice)',h:'Live <em style="color:var(--voice)">voice</em> agents',lede:'Real-time models that listen, watch and answer. Live 1 replaces 3.8 Live and Gemini 4 Live for new apps.',
+  models:[
+   {n:'Gemini Live 1',id:'gemini-live-1',c:'var(--voice)',ic:'headset',date:'Dec 16, 2026',big:'70+',bl:'languages · 2,000+ voices',chips:['Built for production voice agents','Free tier · $0.75 / 1M text input','95% off cached input','Powers Gemini Live on mobile'],best:'Call-centre agents, booking lines, in-app voice assistants.'},
+   {n:'Gemini Live Duplex 1',id:'gemini-live-duplex-1',c:'var(--H)',ic:'speaker',date:'Dec 16, 2026',big:'#1',bl:'AA Speech-to-Speech Index',chips:['Sees, listens & talks at once','88.4% Full-Duplex-Bench','Async tool calls + Search','Mainly English for now'],best:'Natural, human-like conversations: tutors, companions, live coaching.'},
+   {n:'Gemini 4 Live Translate',id:'gemini-4-live-translate',c:'var(--leaf)',ic:'globe',date:'Dec 2, 2026',big:'Live',bl:'speech-to-speech translation',chips:['Low start-up lag','Runs in Google Translate & Meet'],best:'Multilingual meetings, travel, cross-border customer support.'}
+  ],src:['live1','live4','guide']},
+ stt:{kick:'Listen',col:'var(--stt)',h:'Transcription <em style="color:var(--stt)">(speech-to-text)</em>',lede:'Two new models replace 3.5 Transcribe: one for live calls, one for long recordings.',
+  models:[
+   {n:'Gemini Transcribe 1',id:'gemini-transcribe-1',c:'var(--stt)',ic:'doc',date:'Dec 10, 2026',big:'8 hours',bl:'of audio in one request',chips:['93 languages','Word-level timestamps','Up to 8 speakers (< 15 min)','2.2% word error rate','~30% faster than 3.5'],best:'Meetings, earnings calls, podcasts, subtitles.'},
+   {n:'Gemini Transcribe Live 1',id:'gemini-transcribe-live-1',c:'var(--H)',ic:'wave',date:'Dec 10, 2026',big:'2.6%',bl:'streaming word error rate',chips:['88 languages','8 kHz phone audio','Noisy call centres','#1 on Voice Arena streaming'],best:'Voice agents and phone lines that need text in real time.'},
+   {n:'Shared features',id:'both models',c:'var(--leaf)',ic:'check',date:'',big:'1,000',bl:'custom vocabulary terms',chips:['Auto language detection','Spoken account numbers'],best:'Add product names, drug names or jargon so they are spelled right.'}
+  ],src:['transcribe','guide']},
+ tts:{kick:'Speak',col:'var(--tts)',h:'Text-to-<em style="color:var(--tts)">speech</em>',lede:'Design a brand-new voice from a text prompt, then generate studio-quality speech at scale.',
+  models:[
+   {n:'Gemini 3.8 Flash TTS',id:'gemini-3.8-flash-tts',c:'var(--tts)',ic:'speaker',date:'Jul 2026',big:'130',bl:'languages, auto-detected',chips:['Design voices from a prompt','Voice replication','Acting & pacing direction','WAV output by default'],best:'Audiobooks, games, podcasts, brand voices.'},
+   {n:'Gemini 3.8 Flash-Lite TTS',id:'gemini-3.8-flash-lite-tts',c:'var(--lite)',ic:'bolt',date:'Sep 2026',big:'100+',bl:'languages · low latency',chips:['High throughput','Same API as Flash TTS','Replaces 3.1 Flash TTS preview'],best:'IVR prompts, notifications, read-aloud features at volume.'},
+   {n:'Prompt tip',id:'speech_metadata',c:'var(--leaf)',ic:'sliders',date:'',big:'Verbatim',bl:'input is read word for word',chips:['Put directions in speech_metadata','Not inline "say cheerfully"'],best:'Inline stage directions may be spoken aloud, so keep them out of the text.'}
+  ],src:['tts','ttsDocs']},
+ embed:{kick:'Search memory',col:'var(--root)',h:'<em style="color:var(--root)">Embeddings</em> for search &amp; RAG',lede:'One model turns text, images, video, audio and PDFs into vectors in the same space, so any of them can find the others.',
+  models:[
+   {n:'Gemini Embedding 2',id:'gemini-embedding-2',c:'var(--root)',ic:'search',date:'GA Apr 22, 2026',big:'5',bl:'input types, one vector space',chips:['3,072-dim vectors (can be shrunk)','100+ languages','68.32 MTEB English','API + Google Cloud'],best:'Multimodal RAG, visual search, recommendations, de-duplication.'},
+   {n:'Visual search',id:'Nuuly (URBN)',c:'var(--nb)',ic:'cart',date:'',big:'Photo → item',bl:'warehouse matching',chips:['Rental fashion','Matches photos to catalog'],best:'Staff photograph a returned item and instantly find it in the catalog.'},
+   {n:'Legal discovery',id:'law firms',c:'var(--C)',ic:'filecheck',date:'',big:'Find it',bl:'in huge document sets',chips:['High-stakes litigation','Text + scans'],best:'Surface the critical evidence across millions of documents.'}
+  ],src:['embed','embedDocs']},
+ robo:{kick:'Act in the real world',col:'var(--robo)',h:'<em style="color:var(--robo)">Robotics</em>',lede:'A "high-level brain" that sees, plans and calls your robot\'s own controls, and can coordinate several robots.',
+  models:[
+   {n:'Gemini Robotics ER 2',id:'gemini-robotics-er-2-preview',c:'var(--robo)',ic:'robot',date:'Jul 30, 2026',big:'91.3%',bl:'video moment-finding accuracy',chips:['Built on Gemini 3.5 Flash','Multi-robot teamwork','Calls Search & your functions','Safety-constraint following'],best:'Warehouse picking, inspection rounds, lab automation (not safety-critical uses).'},
+   {n:'ER 2 Streaming',id:'gemini-robotics-er-2-streaming-preview',c:'var(--H)',ic:'pulse',date:'Jul 30, 2026',big:'Live API',bl:'bidirectional streaming',chips:['No "stop-and-think" pauses','Voice commands'],best:'Robots that take spoken orders and react while moving.'},
+   {n:'In the field',id:'demos',c:'var(--leaf)',ic:'box',date:'',big:'Spot & Apollo',bl:'real robots',chips:['Boston Dynamics Spot','Apptronik Apollo 2 + Franka'],best:'Spot fetches a snack on command; Apollo 2 and Franka arms share a task.'}
+  ],src:['robo','roboCloud']}
+};
+document.querySelectorAll('[data-cat]').forEach(s=>{
+  const d=CAT[s.dataset.cat],inner=s.querySelector('.inner');
+  inner.innerHTML=`<div class="head"><div class="kick rise" style="color:${d.col}">${d.kick}</div><h2 class="rise" style="--d:1">${d.h}</h2><p class="lede rise" style="--d:2">${d.lede}</p></div>
+  <div class="card rise" style="--d:3;padding:12px 16px">${vis(s.dataset.cat)}</div>
+  <div class="grid g3">${d.models.map((m,i)=>`<div class="card rise" style="--d:${4+i};--c:${m.c};display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start">
+    <div class="row"><div class="ico">${icon(m.ic)}</div><div style="min-width:0"><h3>${m.n}</h3><div class="mono small" style="word-break:break-word">${m.id}${m.date?' · '+m.date:''}</div></div></div>
+    <div><div class="big" style="font-size:clamp(24px,2.4vw,32px)">${m.big}</div><div class="lbl">${m.bl}</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${m.chips.map(c=>`<span class="pill">${c}</span>`).join('')}</div>
+    <div class="small" style="border-top:1px dashed var(--line);padding-top:8px"><b style="color:var(--ink)">Best for:</b> ${m.best}</div></div>`).join('')}</div>
+  <div class="src rise" style="--d:7">${srcLine(d.src)}</div>`;
+});
+
+/* ================= CHARTS ================= */
+const CH={
+ iq:{label:'Intelligence',ic:'spark',unit:'Artificial Analysis Intelligence Index (best thinking level)',max:65,
+     rows:[['Neon','var(--Ne)',[61]],['Carbon','var(--C)',[60]],['Hydrogen','var(--H)',[54]],['3.5 Flash-Lite','var(--lite)',[12]]],fmt:v=>v,
+     note:'Helium: Google says it matches Hydrogen\'s top score, so expect ≈ 54.',src:['aa','helium']},
+ agents:{label:'Agent tasks',ic:'cursor',unit:'Zapier AutomationBench, % of tasks completed',max:60,
+     rows:[['Neon','var(--Ne)',[56.3]],['Helium','var(--He)',[52]],['Hydrogen','var(--H)',[44]]],fmt:v=>v+'%',src:['neonAG','helium']},
+ price:{label:'Price',ic:'dollar',unit:'USD per 1M tokens: solid = input, striped = output',max:30,two:true,
+     rows:[['Decision 2','var(--Dc)',[0.10,0]],['3.5 Flash-Lite','var(--lite)',[0.30,2.5]],['Helium / Hydrogen','var(--He)',[1.5,7.5]],['Neon','var(--Ne)',[3,15]],['Carbon / Argon','var(--C)',[4,20]],['Titanium','var(--Ti)',[6,30]]],fmt:v=>'$'+v,
+     src:['guide','pricing','titanium']},
+ speed:{label:'Speed',ic:'gauge',unit:'Output tokens per second (approx., independent measurements)',max:180,
+     rows:[['Hydrogen','var(--H)',[173]],['Neon','var(--Ne)',[101]],['Carbon','var(--C)',[89]]],fmt:v=>'~'+v+' tok/s',
+     note:'Helium: no independent speed figure yet; Google calls it "fast".',src:['batch','aa']},
+ think:{label:'Thinking = cost dial',ic:'clock',unit:'Hydrogen: USD per Artificial Analysis task, by thinking level',max:3.3,
+     rows:[['Low','var(--H)',[0.29]],['Medium','var(--H)',[0.80]],['High (default)','var(--H)',[1.87]],['Extra high','var(--H)',[3.16]]],fmt:v=>'$'+v.toFixed(2),
+     note:'Tune the thinking level before switching models.',src:['aa','guide']}
+};
+let chartKey='iq';
+function drawChart(){
+  const d=CH[chartKey];
+  document.getElementById('chartTabs').innerHTML=Object.entries(CH).map(([k,v])=>`<button class="tab ${k===chartKey?'on':''}" data-k="${k}">${icon(v.ic)}${v.label}</button>`).join('');
+  const el=document.getElementById('chart');
+  el.innerHTML=`<div class="lbl">${d.unit.toUpperCase()}</div>`+d.rows.map(r=>`<div class="crow" style="--c:${r[1]}"><div class="nm"><span class="dot"></span>${r[0]}</div><div class="cbars">
+    <div class="cbar"><i data-w="${Math.max(r[2][0]/d.max*100,r[2][0]>0?1.5:0)}"></i><em>${d.fmt(r[2][0])}${d.two?' in':''}</em></div>
+    ${d.two?`<div class="cbar o"><i data-w="${r[2][1]/d.max*100}"></i><em>${d.fmt(r[2][1])} out</em></div>`:''}</div></div>`).join('')
+    +(d.two?'<div class="legend"><span><i class="sw"></i>input</span><span><i class="sw o"></i>output</span></div>':'')
+    +(d.note?`<div class="small">${d.note}</div>`:'');
+  document.getElementById('chartSrc').innerHTML=srcLine(d.src);
+  grow(el);
+}
+document.getElementById('chartTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){chartKey=b.dataset.k;drawChart()}});
+
+/* ================= CALCULATOR ================= */
+const PRICES=[['Decision 2','var(--Dc)',0.10,0],['3.5 Flash-Lite','var(--lite)',0.30,2.5],['Helium','var(--He)',1.5,7.5],['Neon','var(--Ne)',3,15],['Carbon','var(--C)',4,20],['Titanium*','var(--Ti)',6,30]];
+const PRE=[['Support bot',62,1500,400],['Coding agent',38,40000,3000],['Doc analysis',35,30000,2000],['Routing only',85,2000,0]];
+const reqOf=v=>Math.round(Math.pow(10,1+v/25));
+const fmt$=v=>v>=1000?'$'+Math.round(v).toLocaleString():v>=1?'$'+v.toFixed(0):'$'+v.toFixed(2);
+const iReq=document.getElementById('iReq'),iIn=document.getElementById('iIn'),iOut=document.getElementById('iOut'),vReq=document.getElementById('vReq'),vIn=document.getElementById('vIn'),vOut=document.getElementById('vOut'),calcOut=document.getElementById('calcOut');
+function calc(){
+  const r=reqOf(+iReq.value),inn=+iIn.value,out=+iOut.value;
+  vReq.textContent=r.toLocaleString();vIn.textContent=inn.toLocaleString();vOut.textContent=out.toLocaleString();
+  const rows=PRICES.map(p=>[p[0],p[1],30*r*(inn*p[2]+(p[0]==='Decision 2'?0:out*p[3]))/1e6]);
+  const mx=Math.max(...rows.map(x=>x[2]))||1;
+  calcOut.innerHTML=rows.map(x=>`<div class="crow" style="--c:${x[1]}"><div class="nm"><span class="dot"></span>${x[0]}</div><div class="cbar"><i style="width:${Math.max(x[2]/mx*100,1)}%"></i><em>${fmt$(x[2])}/mo</em></div></div>`).join('')
+   +'<p class="small">Decision 2 only scores fixed questions (no text), so it bills input only. Helium also uses ~40% fewer output tokens than Hydrogen for the same work.</p>';
+}
+[iReq,iIn,iOut].forEach(x=>x.addEventListener('input',calc));
+document.getElementById('presets').innerHTML=PRE.map((p,i)=>`<button class="tab" data-p="${i}">${p[0]}</button>`).join('');
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];iReq.value=p[1];iIn.value=p[2];iOut.value=p[3];calc()});
+calc();
+
+/* ================= CODING PATTERN SVG ================= */
+(function(){
+  const box=(x,y,w,h,col,t1,t2,t3)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="16" style="fill:var(--surface-solid);stroke:${col}" stroke-width="2"/><text x="${w/2}" y="${h/2-12}" text-anchor="middle" font-family="Inter,sans-serif" font-size="19" font-weight="800" style="fill:${col}">${t1}</text><text x="${w/2}" y="${h/2+12}" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" style="fill:var(--ink)">${t2}</text>${t3?`<text x="${w/2}" y="${h/2+32}" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" style="fill:var(--muted)">${t3}</text>`:''}</g>`;
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--leaf)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--Ne)"/></marker></defs>`;
+  s+=box(20,115,150,90,'var(--muted)','TASK','"Add SSO login"');
+  s+=box(225,95,210,130,'var(--Ne)','PLAN','Neon / Carbon','design · diagnose');
+  const ys=[40,125,210];ys.forEach((y,i)=>{s+=box(530,y,190,70,'var(--He)','Helium '+(i+1),i===0?'edits backend':i===1?'edits frontend':'writes tests')});
+  s+=box(820,115,160,90,'var(--leaf)','✓ PR','tests pass');
+  s+=`<g fill="none" stroke-width="2.5" style="stroke:var(--leaf)"><path d="M172 160 H221" marker-end="url(#ah)"/>${ys.map(y=>`<path d="M437 160 C 480 160, 480 ${y+35}, 526 ${y+35}" marker-end="url(#ah)"/>`).join('')}${ys.map(y=>`<path d="M722 ${y+35} C 770 ${y+35}, 770 160, 816 160" marker-end="url(#ah)"/>`).join('')}</g>`;
+  s+=`<path d="M625 282 C 560 315, 380 315, 330 228" fill="none" stroke-width="2.5" stroke-dasharray="6 6" style="stroke:var(--Ne)" marker-end="url(#ah2)"/><text x="470" y="314" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" style="fill:var(--Ne)">stuck? escalate back to the planner</text>`;
+  ys.forEach((y,i)=>s+=`<circle r="6" style="fill:var(--He)"><animateMotion dur="2.6s" begin="${i*.4}s" repeatCount="indefinite" path="M437 160 C 480 160, 480 ${y+35}, 526 ${y+35}"/></circle>`);
+  document.getElementById('orch').innerHTML=s;
+})();
+
+/* ================= DECISION DEMO ================= */
+const TK=[
+ {l:'Cracked mug',t:'"My mug arrived cracked. I need a replacement before Saturday."',q:[['Product fault?','noul',[['yes',.96]]],['Which team?','choice',[['Quality',.71],['Shipping',.24],['Billing',.05]]],['Urgency (0–2)','score',[['score',1.62,2]]]]},
+ {l:'Double charge',t:'"I was charged twice for order #4471. Please refund, no rush."',q:[['Product fault?','noul',[['yes',.04]]],['Which team?','choice',[['Billing',.93],['Shipping',.04],['Quality',.03]]],['Urgency (0–2)','score',[['score',.71,2]]]]},
+ {l:'Missing parcel',t:'"Tracking says delivered, but there is no package. Second time this month!"',q:[['Product fault?','noul',[['yes',.11]]],['Which team?','choice',[['Shipping',.88],['Billing',.07],['Quality',.05]]],['Urgency (0–2)','score',[['score',1.48,2]]]]}
+];
+let dc=0;
+function dcDraw(run){
+  const t=TK[dc];
+  document.getElementById('dcTabs').innerHTML=TK.map((x,i)=>`<button class="tab ${i===dc?'on':''}" data-t="${i}">${x.l}</button>`).join('');
+  document.getElementById('dcText').textContent=t.t;
+  const o=document.getElementById('dcOut');
+  o.innerHTML=t.q.map(q=>`<div class="q"><div class="qh">${q[0]}<span>${q[1]}</span></div>${q[2].map(a=>`<div class="opt"><span>${a[0]}</span><div class="bar"><i data-w="${a[1]/(a[2]||1)*100}"></i></div><em>${run?a[1].toFixed(2):'—'}</em></div>`).join('')}</div>`).join('');
+  if(run)grow(o);
+}
+document.getElementById('dcTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){dc=+b.dataset.t;dcDraw(false)}});
+document.getElementById('dcRun').addEventListener('click',()=>dcDraw(true));
+dcDraw(false);
+
+/* ================= INDUSTRY PIPELINES ================= */
+const IND=[
+ {k:'Software teams',ic:'code',t:'Ship features with an agent team',save:'20–30% lower coding cost with Helium',
+  p:[['io','Ticket','doc','Feature request'],['var(--Ne)','Neon / Carbon','spark','Plans & diagnoses'],['var(--He)','Helium × N','users','Parallel subagents write code'],['var(--Dc)','Decision 2','target','Pick next tool / route'],['io','Pull request','check','Human review']],
+  proof:['AI Studio\'s guide suggests Carbon or Neon for design and diagnosis, then Helium for implementation.','https://aistudio.google.com/docs/choosing-a-model']},
+ {k:'Retail',ic:'cart',t:'Visual shopping & product content',save:'Cheapest model for each step',
+  p:[['io','Shopper photo','camera','Snaps an item'],['var(--root)','Embedding 2','search','Finds similar catalog items'],['var(--Dc)','Decision 2','target','Checks offer quality & stock'],['var(--nb)','Nano Banana 3','image','Product images, clean backgrounds'],['var(--media)','Omni 1.2 Flash','video','15-s try-on video ad']],
+  proof:['Nuuly uses Embedding 2 for warehouse visual search; Google Shopping uses the Decisions API to spot reliable offers.','https://developers.googleblog.com/en/building-with-gemini-embedding-2/']},
+ {k:'Banking & finance',ic:'bank',t:'Document-heavy finance workflows',save:'Neon only where reasoning is needed',
+  p:[['io','Statements & PDFs','doc','Thousands per day'],['var(--Dc)','Decision 2','target','Classify doc · KYC checks'],['var(--Ne)','Neon agent','balance','Reconcile, analyse, explain'],['var(--He)','Helium','bolt','Customer-ready summaries'],['io','Analyst approves','user','Human in the loop']],
+  proof:['Neon (extra-high thinking) scores 65 on Artificial Analysis\' finance & accounting measure.','https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-hydrogen']},
+ {k:'Customer care',ic:'headset',t:'Voice-first support desk',save:'Most calls never reach a big model',
+  p:[['io','Customer calls','phone','Any of 70+ languages'],['var(--voice)','Gemini Live 1','headset','Talks with the caller'],['var(--Dc)','Decision 2','target','Intent · urgency · policy'],['var(--He)','Helium + Embedding 2','bolt','Grounded answer'],['var(--Ne)','Neon','balance','Complex cases & refunds']],
+  proof:['Gemini Live 1 is built for production voice agents and powers Gemini Live on mobile.','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/']},
+ {k:'Meetings & media',ic:'mic',t:'Recordings into searchable knowledge',save:'One request for an 8-hour file',
+  p:[['io','Recording','mic','Meeting, podcast, call'],['var(--stt)','Transcribe 1','doc','Speakers + timestamps'],['var(--He)','Helium','bolt','Summary & action items'],['var(--tts)','3.8 Flash TTS','speaker','Audio recap'],['var(--root)','Embedding 2','search','Searchable archive']],
+  proof:['Transcribe 1 handles up to eight hours per request with word-level timestamps in 93 languages.','https://www.siliconreport.com/google-launches-gemini-transcribe-live-1-and-gemini-transcribe-1']},
+ {k:'Legal & compliance',ic:'filecheck',t:'Contract review at scale',save:'Decision 2 bills $0 for output',
+  p:[['io','Contract library','doc','PDFs, scans, email'],['var(--Dc)','Decision 2','target','Signed? Clause present?'],['var(--root)','Embedding 2','search','Discovery search'],['var(--C)','Carbon','spark','Deep risk reasoning'],['io','Lawyer signs off','user','Final call']],
+  proof:['In a Google demo, Decision 2 checked 100 PDF agreements for signatures in under a second.','https://www.vktr.com/ai-platforms/googles-gemini-decision-2-scores-answers-instead-of-writing-them/']},
+ {k:'Marketing',ic:'megaphone',t:'A campaign in a day',save:'Pay per asset, not per hour',
+  p:[['io','Campaign brief','doc','Product + audience'],['var(--He)','Helium','bolt','Copy variants'],['var(--nb)','Nano Banana 3','image','On-brand visuals'],['var(--media)','Omni 1.2 Flash','video','Video ads'],['var(--music)','Lyria 4','music','Jingle'],['var(--Dc)','Decision 2','target','Brand-safety check']],
+  proof:['Omni 1.2 Flash is built into Google Ads for scaling video campaigns.','https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/']},
+ {k:'Cybersecurity',ic:'shield',t:'Find and fix before attackers do',save:'Titanium for vetted teams only',
+  p:[['io','Code & systems','code','Repos, binaries'],['var(--Ti)','Titanium / Carbon for cyber','shield','Find & prove vulnerabilities'],['var(--Dc)','Decision 2','target','Triage severity'],['var(--Ti)','Patch','wrench','Proposed fix'],['io','SOC team','users','Review & deploy']],
+  proof:['Wiz and Mandiant are named collaborators; access to Titanium is through Fairwind Beacon.','https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/']},
+ {k:'Warehouse robots',ic:'robot',t:'Robots that take spoken orders',save:'One brain, many robots',
+  p:[['io','Spoken command','mic','"Fetch the snack"'],['var(--robo)','Robotics ER 2','robot','Understands scene, plans'],['var(--robo)','Robot APIs / VLA','wrench','Moves & grasps'],['var(--robo)','Video check','eye','Confirms each step'],['io','Task done','check','Next robot takes over']],
+  proof:['Robotics ER 2 drives Boston Dynamics Spot and coordinates Apptronik Apollo 2 with Franka arms.','https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/']}
+];
+let ind=0;
+function indDraw(){
+  const d=IND[ind];
+  document.getElementById('indTabs').innerHTML=IND.map((x,i)=>`<button class="tab ${i===ind?'on':''}" data-x="${i}">${icon(x.ic)}${x.k}</button>`).join('');
+  document.getElementById('indTitle').textContent=d.t;
+  document.getElementById('indSaving').innerHTML=`<b style="color:var(--leaf)">$</b> ${d.save}`;
+  const pipe=document.getElementById('indPipe');
+  pipe.innerHTML=d.p.map((n,i)=>`${i?'<div class="conn"></div>':''}<div class="pnode ${n[0]==='io'?'io':''}" style="${n[0]!=='io'?'--c:'+n[0]:''}"><div class="ico" style="width:38px;height:38px">${icon(n[2])}</div><b>${n[1]}</b><small>${n[3]}</small></div>`).join('');
+  [...pipe.querySelectorAll('.pnode')].forEach((n,i)=>setTimeout(()=>n.classList.add('show'),120*i+40));
+  document.getElementById('indProof').innerHTML=`<div class="ico" style="--c:var(--leaf);width:32px;height:32px">${icon('check')}</div><div><b>Real-world proof:</b> ${d.proof[0]} <a href="${d.proof[1]}" target="_blank" rel="noopener">Source ↗</a></div>`;
+}
+document.getElementById('indTabs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){ind=+b.dataset.x;indDraw()}});
+
+/* ================= ACCESS MATRIX ================= */
+const PLAT=[['AI Studio / Gemini API','https://aistudio.google.com'],['Google Cloud (Model Garden)','https://console.cloud.google.com/vertex-ai/model-garden'],['Gemini app','https://gemini.google.com'],['Antigravity','https://antigravity.google']];
+const MX=[
+ ['Gemini Helium','var(--He)',[1,2,1,1]],['Gemini 4 Hydrogen','var(--H)',[1,1,0,1]],['Gemini 4 Neon','var(--Ne)',[1,1,1,1]],['Gemini 4 Carbon','var(--C)',[1,1,1,1]],['Gemini 4 Argon (deprecated)','var(--Ar)',[1,1,0,0]],
+ ['Gemini Titanium','var(--Ti)',[0,2,0,0]],['Gemini 3.5 Flash-Lite','var(--lite)',[1,1,0,0]],['Decision 2','var(--Dc)',[1,2,0,0]],['Nano Banana 3','var(--nb)',[1,1,1,1]],['Omni 1.2 Flash','var(--media)',[1,1,1,0]],
+ ['Lyria 4','var(--music)',[1,0,2,0]],['Live 1 / Live Duplex 1','var(--voice)',[1,0,1,0]],['Transcribe 1 / Live 1','var(--stt)',[1,1,0,0]],['3.8 Flash TTS','var(--tts)',[1,0,0,0]],['Embedding 2','var(--root)',[1,1,0,0]],['Robotics ER 2','var(--robo)',[1,2,0,0]]
+];
+document.getElementById('matrix').innerHTML=`<thead><tr><th>Model</th>${PLAT.map(p=>`<th><a href="${p[1]}" target="_blank" rel="noopener">${p[0]} ↗</a></th>`).join('')}</tr></thead><tbody>`+
+ MX.map(r=>`<tr style="--c:${r[1]}"><td><span class="dot" style="display:inline-block;margin-right:8px"></span>${r[0]}</td>${r[2].map(v=>`<td>${v===1?'<i class="yes"></i>':v===2?'<i class="part"></i>':'<span style="color:var(--dim)">–</span>'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* ================= SOURCES SLIDE ================= */
+document.getElementById('sources').innerHTML=Object.values(S).map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${icon('ext')}<span>${s[0]}</span></a>`).join('');
+
+/* ================= HELPERS + NAV ================= */
+function grow(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')))}
+fillIcons();
+const slides=[...document.querySelectorAll('.slide')];let cur=-1;
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+  slides.forEach((s,i)=>s.classList.toggle('on',i===n));cur=n;
+  const s=slides[n];s.scrollTop=0;
+  s.querySelectorAll('i[data-w]').forEach(i=>i.style.width='0');
+  if(s.querySelector('#chart'))drawChart();
+  if(s.querySelector('#indPipe'))indDraw();
+  if(s.querySelector('#dcOut'))dcDraw(false);
+  setTimeout(()=>grow(s),250);
+  document.querySelector('#prog i').style.width=((n+1)/slides.length*100)+'%';
+  document.getElementById('cnt').textContent=`${n+1} / ${slides.length}`;
+  document.querySelectorAll('#menu button').forEach((b,i)=>b.classList.toggle('cur',i===n));
+}
+const menu=document.getElementById('menu');
+menu.innerHTML=slides.map((s,i)=>`<button data-g="${i}"><span>${String(i+1).padStart(2,'0')}</span>${s.dataset.title}</button>`).join('');
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){go(+b.dataset.g);menu.classList.remove('open')}});
+document.getElementById('deck').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+document.getElementById('bMenu').onclick=()=>menu.classList.toggle('open');
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=()=>go(cur+1);
+const bT=document.getElementById('bTheme');
+function setTheme(t){document.documentElement.dataset.theme=t;bT.innerHTML=(t==='dark'?'☀ <span class="hide-sm">Light</span>':'☾ <span class="hide-sm">Dark</span>');try{localStorage.setItem('mg-theme',t)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('mg-theme')}catch(e){}
+let qp=null;try{qp=new URLSearchParams(location.search).get('theme')}catch(e){}
+setTheme(qp||saved||'dark');
+bT.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key.toLowerCase()==='t')bT.click();
+  else if(e.key.toLowerCase()==='m')menu.classList.toggle('open');
+  else if(e.key==='Escape')menu.classList.remove('open');
+});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60&&!e.target.closest('input,.tabs,.pipe'))go(cur+(d<0?1:-1));tx=null});
+let start=0;try{const h=parseInt((location.hash||'').slice(1));if(h>0)start=h-1}catch(e){}
+go(start);
+</script>
+</body>
+</html>
