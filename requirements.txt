@@ -1,0 +1,7 @@
+google-genai>=3.2
+pandas
+pydantic
+python-dotenv
+ipykernel
+nbclient
+nbformat
